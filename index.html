@@ -15,9 +15,10 @@
     line-height: 1.5;
     color: #1a1a1a;
     background: #f5f6f8;
+    -webkit-text-size-adjust: 100%;
   }
   h1 { font-size: 1.5rem; }
-  .warning {
+  .warning, .noscript-warn, .jserror {
     background: #fff3cd;
     border-left: 4px solid #ffc107;
     padding: 0.75rem 1rem;
@@ -26,6 +27,10 @@
     border-radius: 4px;
     color: #1a1a1a;
   }
+  .noscript-warn { background: #f8d7da; border-left-color: #dc3545; color: #58151c; }
+  .noscript-warn b { color: #b02a37; }
+  .jserror { background: #f8d7da; border-left-color: #dc3545; color: #58151c; display: none; }
+  .jserror.active { display: block; }
   .card {
     border: 1px solid #ddd;
     border-radius: 10px;
@@ -59,8 +64,31 @@
     gap: 0.35rem;
     cursor: pointer;
     margin: 0;
+    -webkit-tap-highlight-color: transparent;
   }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+    row-gap: 0;
+  }
+  /* На широких экранах выравниваем поля по общим строкам сетки:
+     подписи в строке 1, поля — в строке 2, подсказки — в строке 3.
+     Это устраняет смещение, если одна подпись переносится на 2 строки. */
+  @media (min-width: 641px) {
+    .row > div { display: contents; }
+    .row > div > label {
+      grid-row: 1;
+      align-self: end;
+    }
+    .row > div > input,
+    .row > div > .radio-group {
+      grid-row: 2;
+      align-self: start;
+    }
+    .row > div > .radio-group { margin-top: 0; }
+    .row > div > .hint { grid-row: 3; }
+  }
   button {
     background: #0d6efd;
     color: white;
@@ -70,6 +98,8 @@
     font-size: 0.95rem;
     cursor: pointer;
     margin-top: 1rem;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   button:hover { background: #0b5ed7; }
   button.secondary { background: #6c757d; }
@@ -83,6 +113,8 @@
     border: 1px solid #dee2e6;
     font-size: 0.95rem;
     color: #1a1a1a;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
   }
   .result.alert { background: #f8d7da; border-color: #f5c2c7; color: #58151c; }
   .result.ok { background: #d1e7dd; border-color: #badbcc; color: #0a3622; }
@@ -104,39 +136,64 @@
   .conc-warning button { background: #fd7e14; margin-top: 0.5rem; margin-right: 0.5rem; }
   .conc-warning button:hover { background: #e8590c; }
 
-  /* ---------- Тёмная тема ---------- */
+  @media (max-width: 640px) {
+    body { margin: 1rem auto; padding: 0 0.75rem; }
+    h1 { font-size: 1.25rem; }
+    .row { grid-template-columns: 1fr; gap: 0.5rem; }
+    .radio-group { flex-direction: column; gap: 0.5rem; }
+    .radio-group label { min-height: 44px; padding: 0.35rem 0; }
+    input[type=number], select { font-size: 16px; padding: 0.75rem; min-height: 44px; }
+    button { width: 100%; min-height: 44px; padding: 0.75rem 1rem; font-size: 1rem; }
+    button.small { width: 100%; padding: 0.6rem 0.9rem; font-size: 0.9rem; }
+    .conc-warning button { width: 100%; margin-right: 0; margin-top: 0.5rem; min-height: 44px; }
+    .card { padding: 0.9rem; margin: 0.75rem 0; border-radius: 8px; }
+    .card h2 { font-size: 1rem; }
+    .warning, .noscript-warn, .jserror { font-size: 0.85rem; padding: 0.6rem 0.8rem; }
+    .result { padding: 0.75rem; font-size: 0.9rem; }
+    .big { font-size: 1.15rem; }
+  }
+
   @media (prefers-color-scheme: dark) {
     body { background: #121417; color: #e5e7eb; }
     .warning { background: #3a2f00; border-left-color: #ffc107; color: #ffe69c; }
+    .noscript-warn { background: #4d1a1a; border-left-color: #ff6b6b; color: #f8d7da; }
+    .noscript-warn b { color: #ff9a9a; }
+    .jserror { background: #4d1a1a; border-left-color: #ff6b6b; color: #f8d7da; }
     .card { background: #1c1f24; border-color: #333840; }
     .card h2 { color: #6ea8fe; }
     label { color: #e5e7eb; }
-    input[type=number], select {
-      background: #262a31;
-      color: #e5e7eb;
-      border-color: #3a4049;
-    }
+    input[type=number], select { background: #262a31; color: #e5e7eb; border-color: #3a4049; }
     .hint { color: #9aa0a6; }
-    .result {
-      background: #23272e;
-      border-color: #3a4049;
-      color: #e5e7eb;
-    }
+    .result { background: #23272e; border-color: #3a4049; color: #e5e7eb; }
     .result.ok { background: #1e4620; border-color: #2f6b33; color: #c3e6cb; }
     .result.warn { background: #4d3d00; border-color: #806000; color: #fff3cd; }
     .result.alert { background: #4d1a1a; border-color: #7a2828; color: #f8d7da; }
     .err { color: #ff8080; }
     button.secondary { background: #495057; }
     button.secondary:hover { background: #5c636a; }
-    .conc-warning.active {
-      background: #4d2c00;
-      border-left-color: #fd7e14;
-      color: #ffd8a8;
-    }
+    .conc-warning.active { background: #4d2c00; border-left-color: #fd7e14; color: #ffd8a8; }
   }
 </style>
 </head>
 <body>
+
+<div id="jsError" class="jserror">
+  <b>Ошибка JavaScript:</b> <span id="jsErrorMsg">—</span>
+  <div class="hint" style="color:inherit; margin-top:0.4rem;">
+    Попробуйте открыть файл в Safari. Если ошибка повторяется —
+    напишите текст ошибки выше.
+  </div>
+</div>
+
+<noscript>
+  <div class="noscript-warn">
+    <b>⚠️ JavaScript не работает.</b><br>
+    Этот калькулятор требует JavaScript. Если вы открыли файл через
+    приложение «Файлы» (предпросмотр) или другой просмотрщик, откройте его
+    в Safari или Chrome. Или запустите локальный сервер на компьютере
+    и откройте адрес в Safari.
+  </div>
+</noscript>
 
 <h1>Калькулятор инфузии нефракционированного гепарина</h1>
 
@@ -149,7 +206,8 @@
   <div class="row">
     <div>
       <label for="weight">Масса тела, кг</label>
-      <input type="number" id="weight" value="70" min="30" max="200" step="0.1" oninput="calcStart()">
+      <input type="number" id="weight" value="70" min="30" max="200" step="0.1"
+             autocomplete="off" oninput="calcStart()">
     </div>
     <div>
       <label>Концентрация раствора</label>
@@ -169,12 +227,14 @@
   <div class="row">
     <div>
       <label for="currentRate">Текущая скорость, мл/ч</label>
-      <input type="number" id="currentRate" value="1.0" min="0" step="0.1">
+      <input type="number" id="currentRate" value="1.0" min="0" step="0.1"
+             autocomplete="off">
       <div class="hint">Скорость на насосе при выбранной выше концентрации. Округляется до 0.1 мл/ч.</div>
     </div>
     <div>
       <label for="aptt">АЧТВ пациента, с</label>
-      <input type="number" id="aptt" value="60" min="1" step="0.1">
+      <input type="number" id="aptt" value="60" min="1" step="0.1"
+             autocomplete="off">
     </div>
   </div>
   <button onclick="calcCorrection()">Рассчитать коррекцию</button>
@@ -182,18 +242,48 @@
 </div>
 
 <script>
+window.addEventListener('error', function (e) {
+  const el = document.getElementById('jsError');
+  const msg = document.getElementById('jsErrorMsg');
+  if (el && msg) {
+    el.classList.add('active');
+    msg.textContent = (e && e.message) ? e.message : 'неизвестная ошибка';
+  }
+});
+
 let lastConc = 500;
 let lastStartRate = null;
 
 function round1(x) { return Math.round(x * 10) / 10; }
-function getConc() { return parseFloat(document.querySelector('input[name="conc"]:checked').value); }
-function getWeight() { return parseFloat(document.getElementById('weight').value); }
 
-/* ---------- Стартовая скорость ---------- */
+function getWeight() {
+  const el = document.getElementById('weight');
+  if (!el) return NaN;
+  let v = parseFloat(el.value);
+  if (!isNaN(v)) return v;
+  v = parseFloat(el.defaultValue);
+  return v;
+}
+
+function getConc() {
+  const checked = document.querySelector('input[name="conc"]:checked');
+  if (checked) {
+    const v = parseFloat(checked.value);
+    if (!isNaN(v)) return v;
+  }
+  const first = document.querySelector('input[name="conc"]');
+  if (first) {
+    const v = parseFloat(first.value);
+    if (!isNaN(v)) return v;
+  }
+  return 500;
+}
+
 function calcStart() {
   const w = getWeight();
   const conc = getConc();
   const el = document.getElementById('startResult');
+  if (!el) return;
 
   if (isNaN(w) || w <= 0) {
     el.className = 'result warn';
@@ -218,14 +308,16 @@ function calcStart() {
 }
 
 function copyStartToCurrent() {
-  if (lastStartRate === null) return;
+  if (lastStartRate === null) {
+    calcStart();
+    if (lastStartRate === null) return;
+  }
   document.getElementById('currentRate').value = lastStartRate.toFixed(1);
   dismissConcWarning();
   document.getElementById('correctionResult').className = 'result warn';
   document.getElementById('correctionResult').textContent = 'Скорость подставлена. Введите АЧТВ и нажмите «Рассчитать коррекцию».';
 }
 
-/* ---------- Предупреждение при смене концентрации ---------- */
 function onConcChange() {
   const newConc = getConc();
   const currentRate = parseFloat(document.getElementById('currentRate').value);
@@ -256,6 +348,7 @@ function onConcChange() {
 
 function dismissConcWarning() {
   const el = document.getElementById('concWarning');
+  if (!el) return;
   el.innerHTML = '';
   el.className = 'conc-warning';
 }
@@ -267,7 +360,6 @@ function convertRateAfterConcChange(oldUnits) {
   dismissConcWarning();
 }
 
-/* ---------- Коррекция по АЧТВ ---------- */
 function calcCorrection() {
   const w = getWeight();
   const conc = getConc();
@@ -346,8 +438,24 @@ function calcCorrection() {
   el.innerHTML = html;
 }
 
-/* ---------- Инициализация ---------- */
-calcStart();
+function init() {
+  try {
+    calcStart();
+  } catch (e) {
+    const el = document.getElementById('startResult');
+    if (el) {
+      el.className = 'result alert';
+      el.textContent = 'Ошибка инициализации: ' + (e && e.message ? e.message : 'неизвестная');
+    }
+    console.error(e);
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
 </script>
 
 </body>
