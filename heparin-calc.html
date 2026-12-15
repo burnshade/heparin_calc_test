@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор инфузии НФГ</title>
+<style>
+  :root { color-scheme: light dark; }
+
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    max-width: 840px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    line-height: 1.5;
+    color: #1a1a1a;
+    background: #f5f6f8;
+  }
+  h1 { font-size: 1.5rem; }
+  .warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.9rem;
+    border-radius: 4px;
+    color: #1a1a1a;
+  }
+  .card {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin: 1rem 0;
+    background: #ffffff;
+  }
+  .card h2 { font-size: 1.1rem; margin-top: 0; color: #0d6efd; }
+  label {
+    display: block;
+    font-size: 0.9rem;
+    margin: 0.75rem 0 0.25rem;
+    font-weight: 600;
+    color: #1a1a1a;
+  }
+  input[type=number], select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    background: #ffffff;
+    color: #1a1a1a;
+  }
+  .radio-group { display: flex; gap: 1.2rem; margin-top: 0.5rem; flex-wrap: wrap; }
+  .radio-group label {
+    font-weight: normal;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    margin: 0;
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  button {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    cursor: pointer;
+    margin-top: 1rem;
+  }
+  button:hover { background: #0b5ed7; }
+  button.secondary { background: #6c757d; }
+  button.secondary:hover { background: #5c636a; }
+  button.small { padding: 0.35rem 0.7rem; font-size: 0.85rem; margin-top: 0.5rem; }
+  .result {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 8px;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    font-size: 0.95rem;
+    color: #1a1a1a;
+  }
+  .result.alert { background: #f8d7da; border-color: #f5c2c7; color: #58151c; }
+  .result.ok { background: #d1e7dd; border-color: #badbcc; color: #0a3622; }
+  .result.warn { background: #fff3cd; border-color: #ffe69c; color: #664d03; }
+  .hint { font-size: 0.85rem; color: #555; margin-top: 0.25rem; }
+  .big { font-size: 1.3rem; font-weight: 700; }
+  .err { color: #b02a37; font-weight: 600; }
+  .conc-warning { display: none; }
+  .conc-warning.active {
+    display: block;
+    background: #ffe5d0;
+    border-left: 4px solid #fd7e14;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    color: #1a1a1a;
+  }
+  .conc-warning button { background: #fd7e14; margin-top: 0.5rem; margin-right: 0.5rem; }
+  .conc-warning button:hover { background: #e8590c; }
+
+  /* ---------- Тёмная тема ---------- */
+  @media (prefers-color-scheme: dark) {
+    body { background: #121417; color: #e5e7eb; }
+    .warning { background: #3a2f00; border-left-color: #ffc107; color: #ffe69c; }
+    .card { background: #1c1f24; border-color: #333840; }
+    .card h2 { color: #6ea8fe; }
+    label { color: #e5e7eb; }
+    input[type=number], select {
+      background: #262a31;
+      color: #e5e7eb;
+      border-color: #3a4049;
+    }
+    .hint { color: #9aa0a6; }
+    .result {
+      background: #23272e;
+      border-color: #3a4049;
+      color: #e5e7eb;
+    }
+    .result.ok { background: #1e4620; border-color: #2f6b33; color: #c3e6cb; }
+    .result.warn { background: #4d3d00; border-color: #806000; color: #fff3cd; }
+    .result.alert { background: #4d1a1a; border-color: #7a2828; color: #f8d7da; }
+    .err { color: #ff8080; }
+    button.secondary { background: #495057; }
+    button.secondary:hover { background: #5c636a; }
+    .conc-warning.active {
+      background: #4d2c00;
+      border-left-color: #fd7e14;
+      color: #ffd8a8;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Калькулятор инфузии нефракционированного гепарина</h1>
+
+<div class="warning">
+  ⚠️ <strong>Справочный инструмент.</strong> Не медицинское изделие. Не заменяет локальный протокол и клиническое суждение. Проверьте формулы и пороги на соответствие утверждённому в вашем учреждении алгоритму.
+</div>
+
+<div class="card">
+  <h2>1. Данные пациента</h2>
+  <div class="row">
+    <div>
+      <label for="weight">Масса тела, кг</label>
+      <input type="number" id="weight" value="70" min="30" max="200" step="0.1" oninput="calcStart()">
+    </div>
+    <div>
+      <label>Концентрация раствора</label>
+      <div class="radio-group">
+        <label><input type="radio" name="conc" value="500" checked onchange="onConcChange()"> 25000 ЕД / 50 мл (500 ЕД/мл)</label>
+        <label><input type="radio" name="conc" value="1250" onchange="onConcChange()"> 25000 ЕД / 20 мл (1250 ЕД/мл)</label>
+      </div>
+    </div>
+  </div>
+  <div id="startResult" class="result"></div>
+  <button class="small secondary" onclick="copyStartToCurrent()">Подставить стартовую скорость в поле «Текущая скорость»</button>
+</div>
+
+<div class="card">
+  <h2>2. Коррекция по АЧТВ</h2>
+  <div id="concWarning" class="conc-warning"></div>
+  <div class="row">
+    <div>
+      <label for="currentRate">Текущая скорость, мл/ч</label>
+      <input type="number" id="currentRate" value="1.0" min="0" step="0.1">
+      <div class="hint">Скорость на насосе при выбранной выше концентрации. Округляется до 0.1 мл/ч.</div>
+    </div>
+    <div>
+      <label for="aptt">АЧТВ пациента, с</label>
+      <input type="number" id="aptt" value="60" min="1" step="0.1">
+    </div>
+  </div>
+  <button onclick="calcCorrection()">Рассчитать коррекцию</button>
+  <div id="correctionResult" class="result">Введите данные и нажмите «Рассчитать коррекцию».</div>
+</div>
+
+<script>
+let lastConc = 500;
+let lastStartRate = null;
+
+function round1(x) { return Math.round(x * 10) / 10; }
+function getConc() { return parseFloat(document.querySelector('input[name="conc"]:checked').value); }
+function getWeight() { return parseFloat(document.getElementById('weight').value); }
+
+/* ---------- Стартовая скорость ---------- */
+function calcStart() {
+  const w = getWeight();
+  const conc = getConc();
+  const el = document.getElementById('startResult');
+
+  if (isNaN(w) || w <= 0) {
+    el.className = 'result warn';
+    el.textContent = 'Укажите массу тела.';
+    lastStartRate = null;
+    return;
+  }
+
+  const unitsExact = 18 * w;
+  const mlExact = unitsExact / conc;
+  const mlRounded = round1(mlExact);
+  const unitsFromRounded = mlRounded * conc;
+  lastStartRate = mlRounded;
+
+  el.className = 'result';
+  el.innerHTML = `
+    <b>Стартовая скорость инфузии (18 ЕД/кг/ч)</b><br>
+    <span class="big">${mlRounded.toFixed(1)} мл/ч</span><br>
+    ≈ ${unitsFromRounded.toFixed(0)} ЕД/ч при массе ${w} кг<br>
+    <span class="hint">Точное значение до округления: ${mlExact.toFixed(2)} мл/ч (${unitsExact.toFixed(0)} ЕД/ч). Концентрация: ${conc} ЕД/мл. Болюс на старте не предусмотрен протоколом.</span>
+  `;
+}
+
+function copyStartToCurrent() {
+  if (lastStartRate === null) return;
+  document.getElementById('currentRate').value = lastStartRate.toFixed(1);
+  dismissConcWarning();
+  document.getElementById('correctionResult').className = 'result warn';
+  document.getElementById('correctionResult').textContent = 'Скорость подставлена. Введите АЧТВ и нажмите «Рассчитать коррекцию».';
+}
+
+/* ---------- Предупреждение при смене концентрации ---------- */
+function onConcChange() {
+  const newConc = getConc();
+  const currentRate = parseFloat(document.getElementById('currentRate').value);
+  const warnEl = document.getElementById('concWarning');
+
+  if (newConc !== lastConc) {
+    if (!isNaN(currentRate) && currentRate > 0) {
+      const oldUnits = currentRate * lastConc;
+      const newUnits = currentRate * newConc;
+      const convertedRate = round1(oldUnits / newConc);
+
+      warnEl.innerHTML = `
+        <div>⚠️ <b>Концентрация изменена:</b> ${lastConc} → ${newConc} ЕД/мл.</div>
+        <div>Текущая скорость ${currentRate.toFixed(1)} мл/ч теперь = <b>${newUnits.toFixed(0)} ЕД/ч</b> (было ${oldUnits.toFixed(0)} ЕД/ч).</div>
+        <div>
+          <button onclick="dismissConcWarning()">Оставить ${currentRate.toFixed(1)} мл/ч (${newUnits.toFixed(0)} ЕД/ч)</button>
+          <button onclick="convertRateAfterConcChange(${oldUnits})">Пересчитать под ${oldUnits.toFixed(0)} ЕД/ч → ${convertedRate.toFixed(1)} мл/ч</button>
+        </div>
+      `;
+      warnEl.className = 'conc-warning active';
+    } else {
+      dismissConcWarning();
+    }
+    lastConc = newConc;
+  }
+  calcStart();
+}
+
+function dismissConcWarning() {
+  const el = document.getElementById('concWarning');
+  el.innerHTML = '';
+  el.className = 'conc-warning';
+}
+
+function convertRateAfterConcChange(oldUnits) {
+  const newConc = getConc();
+  const newRate = round1(oldUnits / newConc);
+  document.getElementById('currentRate').value = newRate.toFixed(1);
+  dismissConcWarning();
+}
+
+/* ---------- Коррекция по АЧТВ ---------- */
+function calcCorrection() {
+  const w = getWeight();
+  const conc = getConc();
+  const currentRateInput = parseFloat(document.getElementById('currentRate').value);
+  const aptt = parseFloat(document.getElementById('aptt').value);
+  const el = document.getElementById('correctionResult');
+
+  if (isNaN(w) || w <= 0 || isNaN(currentRateInput) || currentRateInput < 0 || isNaN(aptt) || aptt <= 0) {
+    el.className = 'result warn';
+    el.textContent = 'Заполните корректно массу тела, текущую скорость и АЧТВ.';
+    return;
+  }
+
+  const currentRate = round1(currentRateInput);
+  const currentUnits = currentRate * conc;
+
+  let bolusPerKg = 0, deltaPerKg = 0, stopHours = 0;
+  let actionText = '', status = 'alert';
+
+  if (aptt < 35) {
+    bolusPerKg = 80; deltaPerKg = 4;
+    actionText = 'Болюс 80 ЕД/кг, затем увеличить скорость на 4 ЕД/кг/ч.';
+  } else if (aptt < 46) {
+    bolusPerKg = 40; deltaPerKg = 2;
+    actionText = 'Болюс 40 ЕД/кг, затем увеличить скорость на 2 ЕД/кг/ч.';
+  } else if (aptt <= 70) {
+    deltaPerKg = 0;
+    actionText = 'Без изменений. Продолжить текущую скорость.';
+    status = 'ok';
+  } else if (aptt <= 90) {
+    deltaPerKg = -2;
+    actionText = 'Уменьшить скорость на 2 ЕД/кг/ч.';
+  } else {
+    stopHours = 1; deltaPerKg = -3;
+    actionText = 'Остановить инфузию на 1 час, затем возобновить со скоростью, уменьшенной на 3 ЕД/кг/ч.';
+  }
+
+  const bolusUnitsExact = bolusPerKg * w;
+  const bolusMlExact = bolusUnitsExact / conc;
+  const bolusMl = round1(bolusMlExact);
+  const bolusUnitsFromRounded = bolusMl * conc;
+
+  const deltaUnits = deltaPerKg * w;
+  const newUnitsRaw = currentUnits + deltaUnits;
+  const newUnits = Math.max(0, newUnitsRaw);
+  const newRateExact = newUnits / conc;
+  const newRate = round1(newRateExact);
+  const newUnitsFromRounded = newRate * conc;
+
+  let html = `<b>АЧТВ:</b> ${aptt} с → ${actionText}<br>`;
+  html += `<b>Текущая скорость:</b> ${currentRate.toFixed(1)} мл/ч = ${currentUnits.toFixed(0)} ЕД/ч<br>`;
+
+  if (bolusUnitsExact > 0) {
+    html += `<b>Болюс:</b> ${bolusUnitsFromRounded.toFixed(0)} ЕД = <b>${bolusMl.toFixed(1)} мл</b>`;
+    if (Math.abs(bolusMlExact - bolusMl) > 0.001) html += ` <span class="hint">(точно ${bolusMlExact.toFixed(2)} мл)</span>`;
+    html += `<br>`;
+  }
+  if (stopHours > 0) html += `<b>Пауза:</b> ${stopHours} ч<br>`;
+
+  const sign = deltaUnits > 0 ? '+' : '';
+  html += `<b>Изменение скорости:</b> ${sign}${deltaUnits.toFixed(0)} ЕД/ч (${deltaPerKg > 0 ? '+' : ''}${deltaPerKg} ЕД/кг/ч)<br>`;
+
+  const rateLabel = stopHours > 0 ? 'Скорость возобновления' : 'Новая скорость';
+  html += `<b>${rateLabel}:</b> <span class="big">${newRate.toFixed(1)} мл/ч</span> = ${newUnitsFromRounded.toFixed(0)} ЕД/ч`;
+
+  if (Math.abs(newRateExact - newRate) > 0.001) {
+    html += `<br><span class="hint">Точное значение до округления: ${newRateExact.toFixed(2)} мл/ч (${newUnits.toFixed(0)} ЕД/ч).</span>`;
+  }
+  if (newUnitsRaw < 0) {
+    html += `<br><span class="err">⚠️ Расчётная скорость отрицательная — инфузия остановлена (0.0 мл/ч).</span>`;
+  } else if (newRate > 0 && newRate < 0.5) {
+    html += `<br><span class="err">⚠️ Очень низкая скорость (&lt;0.5 мл/ч) — проверьте настройки насоса и протокол.</span>`;
+  }
+
+  el.className = 'result ' + status;
+  el.innerHTML = html;
+}
+
+/* ---------- Инициализация ---------- */
+calcStart();
+</script>
+
+</body>
+</html>
